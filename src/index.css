@@ -230,6 +230,7 @@
 /* Landing page motion. Content is only hidden before its reveal when motion is welcome. */
 @keyframes odometer-roll { from { transform: translateY(0); } }
 @keyframes bike-ride-in { from { transform: translateX(-480px); } to { transform: translateX(0); } }
+@keyframes bike-ride-in-desktop { from { transform: translateX(-100%); } to { transform: translateX(0); } }
 @keyframes bike-wheel-spin { to { transform: rotate(360deg); } }
 @keyframes bike-bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
 @keyframes bike-road-move { from { transform: translateX(0); } to { transform: translateX(-48px); } }
@@ -250,6 +251,9 @@
   .bike-bounce { animation: bike-bounce .6s ease-in-out infinite; }
   .bike-road-dashes { animation: bike-road-move .45s linear infinite; }
   .bike-glow { animation: bike-glow-pulse 2.6s ease-in-out infinite; }
+}
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  .bike-ride { animation-name: bike-ride-in-desktop; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
