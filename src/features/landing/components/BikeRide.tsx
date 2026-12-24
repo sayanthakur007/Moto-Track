@@ -31,8 +31,7 @@ function Wheel({ cx, cy }: { cx: number; cy: number }) {
 
 /**
  * A side view of a motorcycle on a road, drawn with paths. It rides in once, its wheels turn,
- * the body bounces gently and the road dashes move. All of that is CSS, and it stops for
- * visitors who prefer reduced motion.
+ * the body bounces gently and the road dashes move. All of that is CSS.
  */
 export function BikeRide({ className }: { className?: string }) {
   return (

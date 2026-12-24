@@ -230,13 +230,18 @@
 /* Landing page motion. Content is only hidden before its reveal when motion is welcome. */
 @keyframes odometer-roll { from { transform: translateY(0); } }
 @keyframes bike-ride-in { from { transform: translateX(-480px); } to { transform: translateX(0); } }
-@keyframes bike-ride-in-desktop { from { transform: translateX(-100%); } to { transform: translateX(0); } }
 @keyframes bike-wheel-spin { to { transform: rotate(360deg); } }
 @keyframes bike-bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
 @keyframes bike-road-move { from { transform: translateX(0); } to { transform: translateX(-48px); } }
 @keyframes bike-glow-pulse { 0%, 100% { opacity: .5; } 50% { opacity: .95; } }
 /* Each wheel turns around its own centre. */
 .bike-wheel { transform-box: fill-box; transform-origin: center; }
+/* Always animate the hero bike so desktop users with OS reduced-motion still see it ride in. */
+.bike-ride { animation: bike-ride-in 1.4s cubic-bezier(.22, .8, .24, 1) .2s backwards; }
+.bike-wheel { animation: bike-wheel-spin 1s linear infinite; }
+.bike-bounce { animation: bike-bounce .6s ease-in-out infinite; }
+.bike-road-dashes { animation: bike-road-move .45s linear infinite; }
+.bike-glow { animation: bike-glow-pulse 2.6s ease-in-out infinite; }
 @media (prefers-reduced-motion: no-preference) {
   .reveal {
     opacity: 0;
@@ -246,14 +251,6 @@
   }
   .reveal[data-visible="true"] { opacity: 1; transform: none; }
   .odometer-reel { animation: odometer-roll 1.1s cubic-bezier(.2, .8, .2, 1) var(--reel-delay, 0ms) backwards; }
-  .bike-ride { animation: bike-ride-in 1.4s cubic-bezier(.22, .8, .24, 1) .2s backwards; }
-  .bike-wheel { animation: bike-wheel-spin 1s linear infinite; }
-  .bike-bounce { animation: bike-bounce .6s ease-in-out infinite; }
-  .bike-road-dashes { animation: bike-road-move .45s linear infinite; }
-  .bike-glow { animation: bike-glow-pulse 2.6s ease-in-out infinite; }
-}
-@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
-  .bike-ride { animation-name: bike-ride-in-desktop; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
