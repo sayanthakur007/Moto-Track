@@ -46,7 +46,7 @@ export function ForgotPasswordPage() {
             <div className="flex flex-col items-center py-6 text-center">
               <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-success/15 text-success"><MailCheck className="h-7 w-7" /></div>
               <p className="font-semibold">Check your inbox</p>
-              <p className="mt-1 text-sm text-muted-foreground">If an account exists for that email, a reset link is on its way.</p>
+              <p className="mt-1 text-sm text-muted-foreground">If an account exists for that email, a reset link is on its way. Open it in the browser where you requested it.</p>
               <Button variant="outline" className="mt-5" asChild><Link to="/login">Back to sign in</Link></Button>
             </div>
           ) : (
