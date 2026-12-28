@@ -3,7 +3,8 @@ import { supabaseEnv } from "./env";
 
 export const supabase: SupabaseClient | null = supabaseEnv
   ? createClient(supabaseEnv.url, supabaseEnv.anonKey, {
-      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
+      // Email callbacks must exchange a code with the verifier stored by this browser.
+      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: "pkce" },
     })
   : null;
 

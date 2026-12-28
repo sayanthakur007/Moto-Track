@@ -35,7 +35,7 @@ export function RegisterPage() {
     setSubmitting(true);
     try {
       const { needsConfirmation } = await signUp(values.email, values.password, values.full_name);
-      if (needsConfirmation) notify.info("Check your email", `Open the link we sent to ${values.email}, then sign in.`);
+      if (needsConfirmation) notify.info("Check your email", `Open the link we sent to ${values.email} in the browser where you signed up, then sign in.`);
       else notify.success("Account created", "Add your vehicle to get started.");
       navigate("/login", { replace: true });
     } catch (e) {
