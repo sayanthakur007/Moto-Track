@@ -89,9 +89,13 @@ export function LandingFooter() {
 
       {/* Bottom bar */}
       <div className="border-t">
-        <div className="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-6 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
+        <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-6 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
           <p>© {year} MotoTrack. All rights reserved.</p>
-          <a href={`mailto:${CONTACT_EMAIL}`} className="break-all transition-colors hover:text-foreground">{CONTACT_EMAIL}</a>
+          <nav aria-label="Legal" className="flex flex-wrap items-center gap-x-5 gap-y-2">
+            <a href="/privacy.html" className="transition-colors hover:text-foreground">Privacy Policy</a>
+            <a href="/terms.html" className="transition-colors hover:text-foreground">Terms</a>
+            <a href={`mailto:${CONTACT_EMAIL}`} className="break-all transition-colors hover:text-foreground">{CONTACT_EMAIL}</a>
+          </nav>
         </div>
       </div>
     </footer>
