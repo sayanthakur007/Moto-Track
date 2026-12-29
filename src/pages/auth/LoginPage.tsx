@@ -6,6 +6,7 @@ import { z } from "zod";
 import { Eye, EyeOff, Loader2 } from "lucide-react";
 import { AuthShell } from "./AuthShell";
 import { useAuth } from "@/contexts/AuthContext";
+import { GoogleSignInButton } from "@/features/auth/components/GoogleSignInButton";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/card";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
@@ -26,6 +27,8 @@ export function LoginPage() {
   const [tab, setTab] = useState<"user" | "admin">("user");
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [googleLoading, setGoogleLoading] = useState(false);
+  const busy = submitting || googleLoading;
 
   const form = useForm<LoginValues>({
     resolver: zodResolver(loginSchema),
@@ -80,16 +83,19 @@ export function LoginPage() {
                     <span />
                     <Link to="/forgot-password" className="font-medium text-link hover:underline">Forgot password?</Link>
                   </div>
-                  <Button type="submit" className="w-full" disabled={submitting}>
+                  <Button type="submit" className="w-full" disabled={busy}>
                     {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
                     {tab === "admin" ? "Sign in as admin" : "Sign in"}
                   </Button>
                 </form>
               </Form>
               {tab === "user" && (
-                <p className="mt-5 text-center text-sm text-muted-foreground">
-                  New to MotoTrack? <Link to="/register" className="font-semibold text-link hover:underline">Create an account</Link>
-                </p>
+                <>
+                  <GoogleSignInButton disabled={submitting} onLoadingChange={setGoogleLoading} />
+                  <p className="mt-5 text-center text-sm text-muted-foreground">
+                    New to MotoTrack? <Link to="/register" className="font-semibold text-link hover:underline">Create an account</Link>
+                  </p>
+                </>
               )}
               {tab === "admin" && (
                 <p className="mt-5 text-center text-sm text-muted-foreground">Admin accounts are set up by the site owner.</p>

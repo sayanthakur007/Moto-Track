@@ -18,7 +18,18 @@ export function readStoredSession(): Session | null {
   }
 }
 
-/** Confirmation and password reset links come back with the session, or an error, in the address. */
+/** Confirmation, OAuth and password reset links come back with the session, or an error, in the address. */
 export function hasAuthRedirect(): boolean {
-  return supabaseEnv !== null && /[#&?](access_token|code|error_description)=/.test(window.location.hash + window.location.search);
+  return supabaseEnv !== null && /[#&?](access_token|code|error|error_description)=/.test(window.location.hash + window.location.search);
+}
+
+/** Reads an OAuth error message from the URL hash or query string, if one is present. */
+export function readAuthRedirectError(): string | null {
+  if (!supabaseEnv) return null;
+  const searchParams = new URLSearchParams(window.location.search);
+  const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+  const description = searchParams.get("error_description") ?? hashParams.get("error_description");
+  const code = searchParams.get("error") ?? hashParams.get("error");
+  if (!description && !code) return null;
+  return description ? description.replace(/\+/g, " ") : "Authentication was canceled or could not be completed.";
 }

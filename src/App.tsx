@@ -1,11 +1,13 @@
-import { Suspense, useEffect, useState } from "react";
-import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
+import { Suspense, useEffect, useState, type ReactNode } from "react";
+import { BrowserRouter, Navigate, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import { ErrorBoundary } from "@/components/shared/ErrorBoundary";
 import { FullPageSkeleton } from "@/components/shared/PageSkeleton";
-import { AuthProvider } from "@/contexts/AuthContext";
+import { AuthProvider, useAuth } from "@/contexts/AuthContext";
 import { ThemeProvider } from "@/contexts/ThemeContext";
 import { ProtectedRoute, PublicRoute, RequireSupabase } from "@/features/auth/guards";
 import { lazyPage } from "@/lib/lazy-page";
+import { notify } from "@/lib/notify";
+import { hasAuthRedirect, readAuthRedirectError } from "@/lib/stored-session";
 import {
   AdminActivityPage, AdminLayout, AdminMessagesPage, AdminOverviewPage, AdminUsersPage, AdminVehiclesPage,
   AppLayout, DashboardPage, ExpensesPage, FuelLogPage, ProfilePage, RemindersPage, ReportsPage, ServiceRecordsPage, TimelinePage, VehiclesPage,
@@ -30,14 +32,51 @@ function PageFallback() {
   return pathname === "/" ? null : <FullPageSkeleton />;
 }
 
+/** Handles OAuth callbacks landing on window.location.origin ("/") while keeping normal visits to "/" on LandingPage. */
+function OAuthCallbackHandler({ children }: { children: ReactNode }) {
+  const { user, role, loading, profileError } = useAuth();
+  const { pathname } = useLocation();
+  const navigate = useNavigate();
+  const [redirectError] = useState<string | null>(() => (window.location.pathname === "/" ? readAuthRedirectError() : null));
+  const [awaitingCallback, setAwaitingCallback] = useState<boolean>(
+    () => window.location.pathname === "/" && hasAuthRedirect() && !readAuthRedirectError()
+  );
+
+  useEffect(() => {
+    if (!redirectError) return;
+    window.history.replaceState({}, document.title, window.location.pathname);
+    notify.error("Google sign-in failed", redirectError);
+    navigate("/login", { replace: true });
+  }, [redirectError, navigate]);
+
+  useEffect(() => {
+    if (!awaitingCallback || loading) return;
+    if (!user) {
+      setAwaitingCallback(false);
+      notify.error("Sign-in failed", "Could not complete Google sign-in. Please try again.");
+      navigate("/login", { replace: true });
+      return;
+    }
+    if (!role && !profileError) return;
+    setAwaitingCallback(false);
+    navigate(role === "admin" ? "/admin" : "/app", { replace: true });
+  }, [awaitingCallback, loading, user, role, profileError, navigate]);
+
+  if (pathname === "/" && (redirectError || awaitingCallback)) {
+    return <FullPageSkeleton />;
+  }
+  return children;
+}
+
 export default function App() {
   return (
     <ThemeProvider>
       <AuthProvider>
         <BrowserRouter>
           <ErrorBoundary>
-            <Suspense fallback={<PageFallback />}>
-              <Routes>
+            <OAuthCallbackHandler>
+              <Suspense fallback={<PageFallback />}>
+                <Routes>
                 <Route path="/" element={<LandingPage />} />
 
                 <Route element={<RequireSupabase />}>
@@ -67,9 +106,10 @@ export default function App() {
                   </Route>
                 </Route>
 
-                <Route path="*" element={<Navigate to="/" replace />} />
-              </Routes>
-            </Suspense>
+                  <Route path="*" element={<Navigate to="/" replace />} />
+                </Routes>
+              </Suspense>
+            </OAuthCallbackHandler>
           </ErrorBoundary>
           <Toasts />
         </BrowserRouter>

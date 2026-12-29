@@ -6,6 +6,7 @@ import { z } from "zod";
 import { Loader2 } from "lucide-react";
 import { AuthShell } from "./AuthShell";
 import { useAuth } from "@/contexts/AuthContext";
+import { GoogleSignInButton } from "@/features/auth/components/GoogleSignInButton";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/card";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
@@ -25,6 +26,8 @@ export function RegisterPage() {
   const { signUp } = useAuth();
   const navigate = useNavigate();
   const [submitting, setSubmitting] = useState(false);
+  const [googleLoading, setGoogleLoading] = useState(false);
+  const busy = submitting || googleLoading;
 
   const form = useForm<RegisterValues>({
     resolver: zodResolver(registerSchema),
@@ -67,12 +70,13 @@ export function RegisterPage() {
               <FormField control={form.control} name="confirm_password" render={({ field }) => (
                 <FormItem><FormLabel>Confirm password</FormLabel><FormControl><Input type="password" autoComplete="new-password" placeholder="Repeat your password" {...field} /></FormControl><FormMessage /></FormItem>
               )} />
-              <Button type="submit" className="w-full" disabled={submitting}>
+              <Button type="submit" className="w-full" disabled={busy}>
                 {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
                 Create account
               </Button>
             </form>
           </Form>
+          <GoogleSignInButton disabled={submitting} onLoadingChange={setGoogleLoading} />
           <p className="mt-5 text-center text-sm text-muted-foreground">
             Already have an account? <Link to="/login" className="font-semibold text-link hover:underline">Sign in</Link>
           </p>

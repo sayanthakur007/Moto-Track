@@ -18,6 +18,7 @@ interface AuthContextValue {
   displayName: string | null;
   hasName: boolean;
   signIn: (email: string, password: string, expectedRole: Role) => Promise<void>;
+  signInWithGoogle: () => Promise<void>;
   signUp: (email: string, password: string, fullName: string) => Promise<{ needsConfirmation: boolean }>;
   signOut: () => Promise<void>;
   resetPassword: (email: string) => Promise<void>;
@@ -126,6 +127,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [connect]);
 
+  const signInWithGoogle = useCallback(async () => {
+    const sb = await connect();
+    const { error } = await sb.auth.signInWithOAuth({
+      provider: "google",
+      options: { redirectTo: window.location.origin },
+    });
+    if (error) throw error;
+  }, [connect]);
+
   const signUp = useCallback(async (email: string, password: string, fullName: string) => {
     const sb = await connect();
     const { data, error } = await sb.auth.signUp({ email, password, options: { data: { full_name: fullName } } });
@@ -138,6 +148,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const signOut = useCallback(async () => {
     const sb = await connect();
     await sb.auth.signOut();
+    setLoaded(null);
     setSession(null);
   }, [connect]);
 
@@ -175,13 +186,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       displayName: own ? fullName || user?.email?.split("@")[0] || "Rider" : null,
       hasName: fullName !== "",
       signIn,
+      signInWithGoogle,
       signUp,
       signOut,
       resetPassword,
       updateProfile,
       refreshProfile,
     };
-  }, [session, user, own, loading, signIn, signUp, signOut, resetPassword, updateProfile, refreshProfile]);
+  }, [session, user, own, loading, signIn, signInWithGoogle, signUp, signOut, resetPassword, updateProfile, refreshProfile]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
